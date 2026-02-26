@@ -1,0 +1,148 @@
+{
+  "customers": [
+    {
+      "id": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
+      "name": "Sarah Chen",
+      "email": "sarah.chen@techflow.io",
+      "phone": "+1 (555) 234-5678",
+      "company": "TechFlow Solutions",
+      "status": "active",
+      "dealsValue": 45000,
+      "lastContact": "2026-02-25T14:30:00Z",
+      "avatar": null,
+      "notes": "Key enterprise client. Interested in premium package upgrade."
+    },
+    {
+      "id": "d2e3f4a5-b6c7-4d8e-9f0a-1b2c3d4e5f6a",
+      "name": "Marcus Johnson",
+      "email": "marcus.j@constructco.com",
+      "phone": "+1 (555) 345-6789",
+      "company": "ConstructCo",
+      "status": "active",
+      "dealsValue": 28500,
+      "lastContact": "2026-02-24T09:15:00Z",
+      "avatar": null,
+      "notes": "Construction materials supplier. Quick payment history."
+    },
+    {
+      "id": "e3f4a5b6-c7d8-4e9f-0a1b-2c3d4e5f6a7b",
+      "name": "Emily Rodriguez",
+      "email": "emily.r@greenleaf.design",
+      "phone": "+1 (555) 456-7890",
+      "company": "GreenLeaf Design",
+      "status": "lead",
+      "dealsValue": 0,
+      "lastContact": "2026-02-26T11:00:00Z",
+      "avatar": null,
+      "notes": "New lead. Architecture firm looking for project management tool."
+    },
+    {
+      "id": "f4a5b6c7-d8e9-4f0a-1b2c-3d4e5f6a7b8c",
+      "name": "David Kim",
+      "email": "dkim@nexgen.tech",
+      "phone": "+1 (555) 567-8901",
+      "company": "NexGen Technologies",
+      "status": "active",
+      "dealsValue": 72000,
+      "lastContact": "2026-02-23T16:45:00Z",
+      "avatar": null,
+      "notes": "Top tier client. Annual contract renewed."
+    },
+    {
+      "id": "a5b6c7d8-e9f0-4a1b-2c3d-4e5f6a7b8c9d",
+      "name": "Lisa Thompson",
+      "email": "lisa.t@wellnessplus.com",
+      "phone": "+1 (555) 678-9012",
+      "company": "Wellness Plus",
+      "status": "inactive",
+      "dealsValue": 8500,
+      "lastContact": "2026-01-15T10:30:00Z",
+      "avatar": null,
+      "notes": "Paused subscription. Check in next quarter."
+    },
+    {
+      "id": "b6c7d8e9-f0a1-4b2c-3d4e-5f6a7b8c9d0e",
+      "name": "James Wilson",
+      "email": "jwilson@acmefinance.com",
+      "phone": "+1 (555) 789-0123",
+      "company": "Acme Financial",
+      "status": "active",
+      "dealsValue": 38000,
+      "lastContact": "2026-02-26T08:20:00Z",
+      "avatar": null,
+      "notes": "Referral from existing client. High potential."
+    },
+    {
+      "id": "c7d8e9f0-a1b2-4c3d-4e5f-6a7b8c9d0e1f",
+      "name": "Amanda Foster",
+      "email": "amanda@brightideas.agency",
+      "phone": "+1 (555) 890-1234",
+      "company": "Bright Ideas Agency",
+      "status": "lead",
+      "dealsValue": 0,
+      "lastContact": "2026-02-25T13:00:00Z",
+      "avatar": null,
+      "notes": "Marketing agency. Needs CRM for client management."
+    },
+    {
+      "id": "d8e9f0a1-b2c3-4d4e-5f6a-7b8c9d0e1f2a",
+      "name": "Robert Martinez",
+      "email": "r.martinez@globalfoods.co",
+      "phone": "+1 (555) 901-2345",
+      "company": "Global Foods Co",
+      "status": "active",
+      "dealsValue": 52000,
+      "lastContact": "2026-02-22T15:10:00Z",
+      "avatar": null,
+      "notes": "Food distribution. Large order potential."
+    },
+    {
+      "id": "e9f0a1b2-c3d4-4e5f-6a7b-8c9d0e1f2a3b",
+      "name": "Michelle Lee",
+      "email": "michelle.lee@innovateedu.org",
+      "phone": "+1 (555) 012-3456",
+      "company": "Innovate Edu",
+      "status": "inactive",
+      "dealsValue": 12000,
+      "lastContact": "2025-12-10T09:45:00Z",
+      "avatar": null,
+      "notes": "Educational nonprofit. Budget constraints."
+    },
+    {
+      "id": "f0a1b2c3-d4e5-4f6a-7b8c-9d0e1f2a3b4c",
+      "name": "Christopher Brown",
+      "email": "chris.brown@urbanbuild.dev",
+      "phone": "+1 (555) 123-4567",
+      "company": "Urban Development",
+      "status": "active",
+      "dealsValue": 95000,
+      "lastContact": "2026-02-26T10:30:00Z",
+      "avatar": null,
+      "notes": "Major account. Multiple projects in pipeline."
+    },
+    {
+      "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+      "name": "Jennifer Adams",
+      "email": "j.adams@sparkleclean.net",
+      "phone": "+1 (555) 234-5670",
+      "Company": "Sparkle Clean Services",
+      "status": "lead",
+      "dealsValue": 0,
+      "lastContact": "2026-02-24T14:20:00Z",
+      "avatar": null,
+      "notes": "New inquiry. Cleaning service franchise."
+    },
+    {
+      "id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+      "name": "Daniel Harris",
+      "email": "dharris@mediapro.com",
+      "phone": "+1 (555) 345-6780",
+      "company": "Media Pro Studios",
+      "status": "active",
+      "dealsValue": 31000,
+      "lastContact": "2026-02-21T11:55:00Z",
+      "avatar": null,
+      "notes": "Video production company. Satisfied client."
+    }
+  ]
+}
