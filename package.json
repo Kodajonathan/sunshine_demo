@@ -1,0 +1,31 @@
+{
+  "name": "sunshine_demo",
+  "version": "1.0.0",
+  "description": "A customer relationship management (CRM) application with a vintage terminal aesthetic. This project features a complete visual overhaul from a modern design to a retro terminal interface while preserving all functionality.",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ngandugilbert/sunshine_demo.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ngandugilbert/sunshine_demo/issues"
+  },
+  "homepage": "https://github.com/ngandugilbert/sunshine_demo#readme",
+  "dependencies": {
+    "@ngandu/ulicode": "^0.1.0",
+    "puppeteer": "^24.39.1",
+    "puppeteer-extra": "^3.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2"
+  },
+  "devDependencies": {
+    "jsdom": "^28.1.0"
+  }
+}
