@@ -4,6 +4,7 @@
 let expenses = [];
 let investments = [];
 let transactions = [];
+let holdings = [];
 let currentView = 'dashboard';
 let searchQuery = '';
 let itemToDelete = null;
@@ -81,6 +82,20 @@ const elements = {
   transactionForm: document.getElementById('transactionForm'),
   cancelTransactionBtn: document.getElementById('cancelTransactionBtn'),
   financeRange: document.getElementById('financeRange'),
+
+  // Portfolio (Holdings)
+  addHoldingBtn: document.getElementById('addHoldingBtn'),
+  portfolioTableBody: document.getElementById('portfolioTableBody'),
+  portfolioEmpty: document.getElementById('portfolioEmpty'),
+  holdingModalOverlay: document.getElementById('holdingModalOverlay'),
+  holdingModalClose: document.getElementById('holdingModalClose'),
+  holdingForm: document.getElementById('holdingForm'),
+  cancelHoldingBtn: document.getElementById('cancelHoldingBtn'),
+  pfMarketValue: document.getElementById('pfMarketValue'),
+  pfCostBasis: document.getElementById('pfCostBasis'),
+  pfGainLoss: document.getElementById('pfGainLoss'),
+  pfGainLossPct: document.getElementById('pfGainLossPct'),
+  pfCount: document.getElementById('pfCount'),
   statIncome: document.getElementById('statIncome'),
   statExpenses: document.getElementById('statExpenses'),
   statBalance: document.getElementById('statBalance'),
@@ -98,7 +113,7 @@ const elements = {
 
 // Initialize App
 async function init() {
-  loadData();
+  await loadData();
   initLuseData();
   initTheme();
   initEventListeners();
@@ -106,12 +121,30 @@ async function init() {
   renderAllViews();
 }
 
-function loadData() {
-    // Clear stale CRM-era keys that may conflict
+async function loadData() {
+    // Try loading from Netlify Functions API first
+    try {
+        const res = await fetch('/api/data');
+        if (res.ok) {
+            const data = await res.json();
+            expenses = data.expenses && data.expenses.length ? data.expenses : [...sampleExpenses];
+            investments = data.investments && data.investments.length ? data.investments : [...sampleInvestments];
+            transactions = data.transactions && data.transactions.length ? data.transactions : [...sampleTransactions];
+            // Cache locally for offline use
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+            localStorage.setItem('investments', JSON.stringify(investments));
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            console.log('[data] Loaded from API');
+            return;
+        }
+    } catch (err) {
+        console.warn('[data] API unavailable, falling back to localStorage', err);
+    }
+
+    // Fallback: load from localStorage
     if (localStorage.getItem('transactions')) {
         try {
             const t = JSON.parse(localStorage.getItem('transactions'));
-            // Old CRM transactions had customerId — clear them
             if (t.length && t[0].customerId !== undefined && !localStorage.getItem('sf_migrated')) {
                 localStorage.removeItem('transactions');
                 localStorage.setItem('sf_migrated', '1');
@@ -122,6 +155,8 @@ function loadData() {
         expenses = JSON.parse(localStorage.getItem('expenses')) || [...sampleExpenses];
         investments = JSON.parse(localStorage.getItem('investments')) || [...sampleInvestments];
         transactions = JSON.parse(localStorage.getItem('transactions')) || [...sampleTransactions];
+        holdings = JSON.parse(localStorage.getItem('holdings')) || [];
+        console.log('[data] Loaded from localStorage');
     } catch (err) {
         console.error('Error loading data from localStorage', err);
         expenses = [...sampleExpenses];
@@ -131,13 +166,26 @@ function loadData() {
 }
 
 function saveData() {
+    // Save to localStorage immediately (cache / offline)
     try {
         localStorage.setItem('expenses', JSON.stringify(expenses));
         localStorage.setItem('investments', JSON.stringify(investments));
         localStorage.setItem('transactions', JSON.stringify(transactions));
+        localStorage.setItem('holdings', JSON.stringify(holdings));
     } catch (err) {
         console.error('Error saving data to localStorage', err);
     }
+
+    // Sync to Netlify Functions API (fire-and-forget)
+    fetch('/api/data', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ expenses, investments, transactions }),
+    }).then(res => {
+        if (!res.ok) console.warn('[data] API sync returned', res.status);
+    }).catch(err => {
+        console.warn('[data] API sync failed (offline?)', err);
+    });
 }
 
 function renderAllViews() {
@@ -146,6 +194,7 @@ function renderAllViews() {
     renderTransactions();
     renderLuseStocks();
     renderBonds();
+    renderPortfolio();
 }
 
 // Theme Management
@@ -213,6 +262,15 @@ function initEventListeners() {
   elements.cancelTransactionBtn?.addEventListener('click', closeTransactionModal);
   elements.transactionForm?.addEventListener('submit', handleTransactionFormSubmit);
   elements.financeRange?.addEventListener('change', renderTransactions);
+
+  // Portfolio / Holdings
+  elements.addHoldingBtn?.addEventListener('click', openAddHoldingModal);
+  elements.holdingModalClose?.addEventListener('click', closeHoldingModal);
+  elements.cancelHoldingBtn?.addEventListener('click', closeHoldingModal);
+  elements.holdingForm?.addEventListener('submit', handleHoldingFormSubmit);
+  elements.holdingModalOverlay?.addEventListener('click', (e) => {
+    if (e.target === elements.holdingModalOverlay) closeHoldingModal();
+  });
   
   // Delete modal
   elements.cancelDeleteBtn.addEventListener('click', closeDeleteModal);
@@ -270,7 +328,7 @@ function handleNavClick(e) {
   e.currentTarget.classList.add('active');
   
   // Show corresponding view
-  ['dashboardView', 'expensesView', 'investmentsView', 'transactionsView', 'luseStocksView', 'bondsView'].forEach(id => {
+  ['dashboardView', 'expensesView', 'investmentsView', 'transactionsView', 'luseStocksView', 'bondsView', 'portfolioView'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.add('hidden');
   });
@@ -288,6 +346,9 @@ function handleNavClick(e) {
       renderLuseChart();
       luseStocks.forEach(stock => drawSparkline(stock.ticker));
     }, 100);
+  }
+  if (view === 'portfolio') {
+    renderPortfolio();
   }
 }
 
@@ -605,6 +666,10 @@ function confirmDelete() {
       case 'transaction':
           transactions = transactions.filter(t => t.id !== itemToDelete);
           renderTransactions();
+          break;
+      case 'holding':
+          holdings = holdings.filter(h => h.id !== itemToDelete);
+          renderPortfolio();
           break;
   }
 
@@ -1167,6 +1232,7 @@ async function fetchLuseData(silent = false) {
     setLuseLoadingState(false);
     updateLuseBanner();
     renderLuseStocks();
+    if (typeof renderPortfolio === 'function') renderPortfolio();
     if (currentView === 'luseStocks') {
       setTimeout(() => {
         renderLuseChart();
@@ -1522,3 +1588,165 @@ window.selectLuseStock = selectLuseStock;
 window.resetLuseChart = resetLuseChart;
 window.refreshLuseData = () => fetchLuseData(false);
 window.refreshBondsData = () => fetchBondsData(false);
+window.openEditHoldingModal = openEditHoldingModal;
+
+// ==========================================
+// MY PORTFOLIO (LUSE Shares)
+// ==========================================
+
+function getLuseStockByTicker(ticker) {
+  return luseStocks.find(s => s.ticker === ticker);
+}
+
+function formatKwacha(amount) {
+  const sign = amount < 0 ? '-' : '';
+  return `${sign}K${Math.abs(amount).toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function populateHoldingTickerSelect(selected) {
+  const select = document.getElementById('hdTicker');
+  if (!select) return;
+  const sorted = [...luseStocks].sort((a, b) => a.ticker.localeCompare(b.ticker));
+  select.innerHTML = sorted.map(s =>
+    `<option value="${s.ticker}" ${s.ticker === selected ? 'selected' : ''}>${s.ticker} — ${escapeHtml(s.name)}</option>`
+  ).join('');
+}
+
+function openAddHoldingModal() {
+  elements.holdingForm.reset();
+  document.getElementById('holdingId').value = '';
+  document.getElementById('holdingModalTitle').textContent = 'Add Holding';
+  populateHoldingTickerSelect();
+  elements.holdingModalOverlay.classList.remove('hidden');
+}
+
+function openEditHoldingModal(id) {
+  const h = holdings.find(x => x.id === id);
+  if (!h) return;
+  document.getElementById('holdingId').value = h.id;
+  document.getElementById('holdingModalTitle').textContent = 'Edit Holding';
+  populateHoldingTickerSelect(h.ticker);
+  document.getElementById('hdShares').value = h.shares;
+  document.getElementById('hdAvgCost').value = h.avgCost ?? '';
+  elements.holdingModalOverlay.classList.remove('hidden');
+}
+
+function closeHoldingModal() {
+  elements.holdingModalOverlay.classList.add('hidden');
+}
+
+function handleHoldingFormSubmit(e) {
+  e.preventDefault();
+  const id = document.getElementById('holdingId').value;
+  const ticker = document.getElementById('hdTicker').value;
+  const shares = parseFloat(document.getElementById('hdShares').value);
+  const avgCostRaw = document.getElementById('hdAvgCost').value;
+  const avgCost = avgCostRaw === '' ? null : parseFloat(avgCostRaw);
+
+  if (!ticker || isNaN(shares) || shares <= 0) {
+    showToast('Enter a ticker and share count', 'error');
+    return;
+  }
+
+  const data = { ticker, shares, avgCost };
+
+  if (id) {
+    const idx = holdings.findIndex(h => h.id === id);
+    holdings[idx] = { ...holdings[idx], ...data };
+    showToast('Holding updated');
+  } else {
+    // If same ticker already exists, merge (weighted avg cost)
+    const existing = holdings.find(h => h.ticker === ticker);
+    if (existing) {
+      const totalShares = existing.shares + shares;
+      let merged = { ...existing, shares: totalShares };
+      if (existing.avgCost != null && avgCost != null) {
+        merged.avgCost = ((existing.avgCost * existing.shares) + (avgCost * shares)) / totalShares;
+      } else if (avgCost != null) {
+        merged.avgCost = avgCost;
+      }
+      const idx = holdings.findIndex(h => h.id === existing.id);
+      holdings[idx] = merged;
+      showToast(`Added to existing ${ticker} holding`);
+    } else {
+      holdings.push({ id: generateId(), ...data });
+      showToast('Holding added');
+    }
+  }
+
+  saveData();
+  closeHoldingModal();
+  renderPortfolio();
+  updateDashboard();
+}
+
+function renderPortfolio() {
+  const tbody = elements.portfolioTableBody;
+  if (!tbody) return;
+
+  const empty = elements.portfolioEmpty;
+  if (holdings.length === 0) {
+    tbody.innerHTML = '';
+    empty?.classList.remove('hidden');
+  } else {
+    empty?.classList.add('hidden');
+  }
+
+  let totalMarket = 0;
+  let totalCost = 0;
+
+  tbody.innerHTML = holdings.map(h => {
+    const stock = getLuseStockByTicker(h.ticker);
+    const price = stock ? stock.price : 0;
+    const companyName = stock ? stock.name : (LUSE_COMPANY_NAMES?.[h.ticker] || h.ticker);
+    const marketValue = price * h.shares;
+    const hasCost = h.avgCost != null && !isNaN(h.avgCost);
+    const costBasis = hasCost ? h.avgCost * h.shares : 0;
+    const gainLoss = hasCost ? marketValue - costBasis : null;
+    const gainPct = hasCost && costBasis > 0 ? (gainLoss / costBasis) * 100 : null;
+
+    totalMarket += marketValue;
+    if (hasCost) totalCost += costBasis;
+
+    const glClass = gainLoss == null ? 'neutral' : gainLoss > 0 ? 'positive' : gainLoss < 0 ? 'negative' : 'neutral';
+    const glText = gainLoss == null ? '—' :
+      `${formatKwacha(gainLoss)} <span class="stat-change ${glClass}" style="margin-left:6px;">${gainPct >= 0 ? '+' : ''}${gainPct.toFixed(2)}%</span>`;
+
+    return `<tr>
+      <td><span class="luse-ticker">${escapeHtml(h.ticker)}</span></td>
+      <td class="luse-company-name">${escapeHtml(companyName)}</td>
+      <td>${h.shares.toLocaleString()}</td>
+      <td>${hasCost ? formatKwacha(h.avgCost) : '—'}</td>
+      <td>K${price.toLocaleString('en', { minimumFractionDigits: 2 })}</td>
+      <td>${formatKwacha(marketValue)}</td>
+      <td>${glText}</td>
+      <td>
+        <div class="customer-actions" style="margin-top:0;">
+          <button class="btn btn-icon" onclick="openEditHoldingModal('${h.id}')" title="Edit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn btn-icon" onclick="openDeleteModal('${h.id}', 'holding')" title="Delete">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  const totalGain = totalCost > 0 ? totalMarket - totalCost : 0;
+  const totalGainPct = totalCost > 0 ? (totalGain / totalCost) * 100 : 0;
+
+  if (elements.pfMarketValue) elements.pfMarketValue.textContent = formatKwacha(totalMarket);
+  if (elements.pfCostBasis) elements.pfCostBasis.textContent = totalCost > 0 ? formatKwacha(totalCost) : '—';
+  if (elements.pfGainLoss) {
+    elements.pfGainLoss.textContent = totalCost > 0 ? formatKwacha(totalGain) : '—';
+    elements.pfGainLoss.style.color = totalCost > 0
+      ? (totalGain >= 0 ? 'var(--success)' : 'var(--danger)')
+      : '';
+  }
+  if (elements.pfGainLossPct) {
+    elements.pfGainLossPct.textContent = totalCost > 0 ? `${totalGain >= 0 ? '+' : ''}${totalGainPct.toFixed(2)}%` : '';
+    elements.pfGainLossPct.className = 'stat-change ' + (totalGain >= 0 ? 'positive' : 'negative');
+  }
+  if (elements.pfCount) elements.pfCount.textContent = holdings.length;
+}

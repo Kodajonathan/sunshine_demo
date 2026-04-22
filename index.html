@@ -61,6 +61,14 @@
           </svg>
           <span>Transactions</span>
         </a>
+        <a href="#" class="nav-item" data-view="portfolio">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+          <span>My Portfolio</span>
+        </a>
         <a href="#" class="nav-item" data-view="luseStocks">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
@@ -344,6 +352,99 @@
               </table>
             </div>
           </section>
+
+        <!-- My Portfolio View -->
+        <section class="view hidden" id="portfolioView">
+          <div class="view-header">
+            <h2>My Portfolio</h2>
+            <div class="view-actions">
+              <button class="btn btn-primary" id="addHoldingBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"/>
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Add Holding
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-grid" style="margin-top:16px;">
+            <div class="stat-card">
+              <div class="stat-icon investments">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="1" x2="12" y2="23"/>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+              </div>
+              <div class="stat-content">
+                <span class="stat-label">Market Value</span>
+                <span class="stat-value" id="pfMarketValue">K0</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon revenue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 1v22"/>
+                </svg>
+              </div>
+              <div class="stat-content">
+                <span class="stat-label">Cost Basis</span>
+                <span class="stat-value" id="pfCostBasis">K0</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon income">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                  <polyline points="17 6 23 6 23 12"/>
+                </svg>
+              </div>
+              <div class="stat-content">
+                <span class="stat-label">Gain / Loss</span>
+                <span class="stat-value" id="pfGainLoss">K0</span>
+              </div>
+              <span class="stat-change" id="pfGainLossPct">0%</span>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon savings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="7" rx="1"/>
+                  <rect x="14" y="3" width="7" height="7" rx="1"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1"/>
+                  <rect x="14" y="14" width="7" height="7" rx="1"/>
+                </svg>
+              </div>
+              <div class="stat-content">
+                <span class="stat-label">Holdings</span>
+                <span class="stat-value" id="pfCount">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="recent-activity" style="margin-top:20px;">
+            <h3>My Holdings</h3>
+            <div class="activity-list" style="padding:0;overflow-x:auto;">
+              <table class="customers-table">
+                <thead>
+                  <tr>
+                    <th>Ticker</th>
+                    <th>Company</th>
+                    <th>Shares</th>
+                    <th>Avg Cost</th>
+                    <th>Current Price</th>
+                    <th>Market Value</th>
+                    <th>Gain / Loss</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="portfolioTableBody"></tbody>
+              </table>
+              <div id="portfolioEmpty" class="hidden" style="padding:24px;text-align:center;color:var(--text-secondary);">
+                No holdings yet. Click <strong>Add Holding</strong> to enter shares you own.
+              </div>
+            </div>
+          </div>
+        </section>
 
         <!-- LUSE Stocks View -->
         <section class="view hidden" id="luseStocksView">
@@ -666,6 +767,42 @@
   <!-- Toast Notification -->
   <div class="toast hidden" id="toast">
     <span class="toast-message" id="toastMessage"></span>
+  </div>
+
+  <!-- Holding Modal -->
+  <div class="modal-overlay hidden" id="holdingModalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="holdingModalTitle">Add Holding</h3>
+        <button class="modal-close" id="holdingModalClose" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <form class="modal-form" id="holdingForm">
+        <input type="hidden" id="holdingId">
+        <div class="form-group">
+          <label for="hdTicker">Stock (LUSE)</label>
+          <select id="hdTicker" name="hdTicker" required></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="hdShares">Shares owned</label>
+            <input type="number" id="hdShares" name="hdShares" min="0" step="any" required placeholder="e.g. 100">
+          </div>
+          <div class="form-group">
+            <label for="hdAvgCost">Avg cost per share (K)</label>
+            <input type="number" id="hdAvgCost" name="hdAvgCost" min="0" step="0.0001" placeholder="Optional">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="cancelHoldingBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Holding</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

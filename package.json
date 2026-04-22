@@ -5,7 +5,8 @@
   "main": "app.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "netlify dev"
   },
   "repository": {
     "type": "git",
@@ -20,12 +21,15 @@
   },
   "homepage": "https://github.com/ngandugilbert/sunshine_demo#readme",
   "dependencies": {
-    "@ngandu/ulicode": "^0.1.0",
+    "@netlify/blobs": "^8.1.0",
+    "@netlify/functions": "^3.0.0",
+    "@ngandu/ulicode": "^0.1.0"
+  },
+  "devDependencies": {
+    "jsdom": "^28.1.0",
+    "netlify-cli": "^20.1.1",
     "puppeteer": "^24.39.1",
     "puppeteer-extra": "^3.3.6",
     "puppeteer-extra-plugin-stealth": "^2.11.2"
-  },
-  "devDependencies": {
-    "jsdom": "^28.1.0"
   }
 }
